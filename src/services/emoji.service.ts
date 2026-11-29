@@ -84,9 +84,9 @@ export class EmojiService {
     const targetEmoji = emojis[nextIndex];
 
     try {
-      const validSeconds = durationSeconds && durationSeconds > 0 ? durationSeconds : 86400;
-      const expirationDate = Math.floor(Date.now() / 1000) + validSeconds;
-      await this.setStatus(userId, targetEmoji.customEmojiId, expirationDate);
+      // Do not set expirationDate: this ensures Telegram keeps the emoji permanently
+      // without dropping back to the default star between rotation cycles.
+      await this.setStatus(userId, targetEmoji.customEmojiId);
 
       this.userRepo.updateEmojiIndex(userId, nextIndex);
       this.logRepo.logRotation(userId, targetEmoji.customEmojiId, 'success');

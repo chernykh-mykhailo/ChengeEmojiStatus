@@ -110,8 +110,7 @@ export class SchedulerService {
 
       for (const user of usersToRotate) {
         try {
-          const durationSeconds = this.calculateDurationSeconds(user);
-          const result = await this.emojiService.rotateUserEmoji(user.telegramId, durationSeconds);
+          const result = await this.emojiService.rotateUserEmoji(user.telegramId);
           if (result.success) {
             console.log(
               `[Scheduler] Rotated emoji for user ${user.telegramId} (${user.frequency}) -> ${result.customEmojiId}`
