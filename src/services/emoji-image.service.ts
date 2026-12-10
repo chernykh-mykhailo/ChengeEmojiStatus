@@ -6,10 +6,17 @@ import { env } from '../config/env.js';
 const CACHE_DIR = path.resolve(process.cwd(), 'data/emoji_cache');
 
 export class EmojiImageService {
+  private thumbnails = new Map<string, string>();
+
   constructor(private api: Api) {
     if (!fs.existsSync(CACHE_DIR)) {
       fs.mkdirSync(CACHE_DIR, { recursive: true });
     }
+  }
+
+  /** A thumbnail file_id already known from a pack listing */
+  public rememberThumbnail(emojiId: string, fileId: string): void {
+    this.thumbnails.set(emojiId, fileId);
   }
 
   public async getEmojiImagePath(emojiId: string): Promise<{ path: string; contentType: string } | null> {
@@ -26,18 +33,21 @@ export class EmojiImageService {
     }
 
     try {
-      // Fetch custom emoji sticker info from Telegram
-      const stickers = await this.api.raw.getCustomEmojiStickers({
-        custom_emoji_ids: [emojiId],
-      });
+      let fileId = this.thumbnails.get(emojiId);
+      if (!fileId) {
+        // Fetch custom emoji sticker info from Telegram
+        const stickers = await this.api.raw.getCustomEmojiStickers({
+          custom_emoji_ids: [emojiId],
+        });
 
-      if (!stickers || stickers.length === 0) {
-        return null;
+        if (!stickers || stickers.length === 0) {
+          return null;
+        }
+
+        const sticker = stickers[0];
+        // Prefer thumbnail for smaller size and fast loading, fallback to file_id
+        fileId = sticker.thumbnail?.file_id ?? sticker.file_id;
       }
-
-      const sticker = stickers[0];
-      // Prefer thumbnail for smaller size and fast loading, fallback to file_id
-      const fileId = sticker.thumbnail?.file_id ?? sticker.file_id;
       const fileInfo = await this.api.raw.getFile({ file_id: fileId });
 
       if (!fileInfo.file_path) {

@@ -11,6 +11,10 @@ const addEmojiSchema = z.object({
   label: z.string().optional(),
 });
 
+const addManySchema = z.object({
+  items: z.array(addEmojiSchema).min(1).max(200),
+});
+
 const reorderSchema = z.object({
   emojiIds: z.array(z.number()),
 });
@@ -62,6 +66,17 @@ export function createEmojiRoutes(
       const msg = err instanceof Error ? err.message : String(err);
       return c.json({ error: msg }, 400);
     }
+  });
+
+  router.post('/bulk', async (c) => {
+    const user = c.get('telegramUser') as WebAppUser;
+    const parsed = addManySchema.safeParse(await c.req.json());
+
+    if (!parsed.success) {
+      return c.json({ error: 'Invalid emoji payload', details: parsed.error.issues }, 400);
+    }
+
+    return c.json({ success: true, items: userService.addEmojis(user.id, parsed.data.items) }, 201);
   });
 
   router.delete('/:id', (c) => {

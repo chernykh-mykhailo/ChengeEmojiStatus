@@ -1,4 +1,4 @@
-import type { UserProfileResponse, EmojiItem, User, RotationMode, ScheduleFrequency } from './types';
+import type { UserProfileResponse, EmojiItem, User, RotationMode, ScheduleFrequency, PackSummary, PackDetails } from './types';
 
 function getInitData(): string {
   if (typeof window !== 'undefined' && window.Telegram?.WebApp?.initData) {
@@ -59,6 +59,21 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ customEmojiId, label }),
     });
+  },
+
+  addEmojis: (items: { customEmojiId: string; label?: string }[]): Promise<{ success: boolean; items: EmojiItem[] }> => {
+    return request('/api/emojis/bulk', {
+      method: 'POST',
+      body: JSON.stringify({ items }),
+    });
+  },
+
+  getPacks: (): Promise<{ packs: PackSummary[] }> => {
+    return request('/api/packs');
+  },
+
+  getPack: (name: string): Promise<PackDetails> => {
+    return request(`/api/packs/${encodeURIComponent(name)}`);
   },
 
   deleteEmoji: (id: number): Promise<{ success: boolean }> => {

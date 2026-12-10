@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Plus, Trash2, SmilePlus, HelpCircle, GripVertical, ChevronUp, ChevronDown } from 'lucide-react';
+import { Plus, Trash2, SmilePlus, HelpCircle, GripVertical, ChevronUp, ChevronDown, LayoutGrid } from 'lucide-react';
 import type { EmojiItem } from '../types';
 import { api } from '../api';
 
@@ -9,6 +9,7 @@ interface EmojiListCardProps {
   onEmojiAdded: (item: EmojiItem) => void;
   onEmojiDeleted: (id: number) => void;
   onEmojisReordered: (items: EmojiItem[]) => void;
+  onOpenPacks: () => void;
 }
 
 export const EmojiListCard: React.FC<EmojiListCardProps> = ({
@@ -17,6 +18,7 @@ export const EmojiListCard: React.FC<EmojiListCardProps> = ({
   onEmojiAdded,
   onEmojiDeleted,
   onEmojisReordered,
+  onOpenPacks,
 }) => {
   const [customEmojiIdInput, setCustomEmojiIdInput] = useState('');
   const [labelInput, setLabelInput] = useState('');
@@ -104,6 +106,15 @@ export const EmojiListCard: React.FC<EmojiListCardProps> = ({
         </button>
       </div>
 
+      <button
+        type="button"
+        onClick={onOpenPacks}
+        className="w-full flex items-center justify-center space-x-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold py-2.5 rounded-xl cursor-pointer"
+      >
+        <LayoutGrid className="w-4 h-4" />
+        <span>Обрати з емодзі-паку</span>
+      </button>
+
       {showHelper && (
         <div className="bg-blue-50 dark:bg-blue-950/40 border border-blue-200/70 dark:border-blue-800/50 rounded-xl p-3 text-xs text-blue-900 dark:text-blue-300 space-y-1">
           <p className="font-semibold">💡 Найпростіший спосіб додати емодзі:</p>
@@ -122,7 +133,7 @@ export const EmojiListCard: React.FC<EmojiListCardProps> = ({
             У вас поки немає доданих емодзі для ротації.
           </p>
           <p className="text-[11px] text-zinc-400 mt-1">
-            Надішліть емодзі в чат або введіть ID вручну нижче.
+            Оберіть їх із паку, надішліть емодзі в чат або введіть ID нижче.
           </p>
         </div>
       ) : (

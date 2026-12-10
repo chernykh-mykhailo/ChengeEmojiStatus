@@ -62,6 +62,14 @@ export function getDatabase(): DatabaseSync {
     );
 
     CREATE INDEX IF NOT EXISTS idx_logs_user_date ON rotation_logs (user_id, created_at);
+
+    CREATE TABLE IF NOT EXISTS saved_packs (
+      user_id INTEGER NOT NULL,
+      name TEXT NOT NULL,
+      title TEXT NOT NULL,
+      used_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY (user_id, name)
+    );
   `);
 
   // Migrate existing table if columns don't exist

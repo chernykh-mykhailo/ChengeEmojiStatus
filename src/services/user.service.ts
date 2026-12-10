@@ -37,6 +37,17 @@ export class UserService {
     return this.emojiRepo.add(userId, customEmojiId, label);
   }
 
+  /** Adds several emojis at once, skipping the ones already in the list */
+  public addEmojis(userId: number, items: { customEmojiId: string; label?: string }[]): EmojiItem[] {
+    const added: EmojiItem[] = [];
+    for (const { customEmojiId, label } of items) {
+      if (!this.emojiRepo.exists(userId, customEmojiId)) {
+        added.push(this.emojiRepo.add(userId, customEmojiId, label));
+      }
+    }
+    return added;
+  }
+
   public removeEmoji(userId: number, emojiId: number): boolean {
     return this.emojiRepo.delete(emojiId, userId);
   }

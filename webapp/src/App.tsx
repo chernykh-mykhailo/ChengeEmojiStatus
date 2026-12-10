@@ -7,11 +7,17 @@ import { PermissionCard } from './components/PermissionCard';
 import { SettingsCard } from './components/SettingsCard';
 import { EmojiListCard } from './components/EmojiListCard';
 import { LogsCard } from './components/LogsCard';
+import { PackPicker } from './components/PackPicker';
 
 export const App: React.FC = () => {
   const [data, setData] = useState<UserProfileResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // The bot's button under a pack link opens the app with ?pack=name
+  const [picker, setPicker] = useState<{ pack?: string } | null>(() => {
+    const pack = new URLSearchParams(window.location.search).get('pack');
+    return pack ? { pack } : null;
+  });
 
   const loadData = useCallback(async () => {
     try {
@@ -58,6 +64,10 @@ export const App: React.FC = () => {
         emojis: [...data.emojis, item],
       });
     }
+  };
+
+  const handleEmojisAdded = (items: EmojiItem[]) => {
+    setData((current) => current && { ...current, emojis: [...current.emojis, ...items] });
   };
 
   const handleEmojiDeleted = (id: number) => {
@@ -123,8 +133,17 @@ export const App: React.FC = () => {
         onEmojiAdded={handleEmojiAdded}
         onEmojiDeleted={handleEmojiDeleted}
         onEmojisReordered={handleEmojisReordered}
+        onOpenPacks={() => setPicker({})}
       />
       <LogsCard logs={data.recentLogs} />
+      {picker && (
+        <PackPicker
+          initialPack={picker.pack}
+          emojis={data.emojis}
+          onAdded={handleEmojisAdded}
+          onClose={() => setPicker(null)}
+        />
+      )}
     </div>
   );
 };

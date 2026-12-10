@@ -36,6 +36,15 @@ export interface RotationLog {
   createdAt: string;
 }
 
+export interface PackSummary {
+  name: string;
+  title: string;
+}
+
+export interface PackDetails extends PackSummary {
+  emojis: { customEmojiId: string; emoji: string; needsRepainting: boolean }[];
+}
+
 export interface WebAppUser {
   id: number;
   first_name: string;

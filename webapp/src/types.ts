@@ -27,6 +27,21 @@ export interface EmojiItem {
   createdAt: string;
 }
 
+export interface PackSummary {
+  name: string;
+  title: string;
+}
+
+export interface PackEmoji {
+  customEmojiId: string;
+  emoji: string;
+  needsRepainting: boolean;
+}
+
+export interface PackDetails extends PackSummary {
+  emojis: PackEmoji[];
+}
+
 export interface RotationLog {
   id: number;
   userId: number;
