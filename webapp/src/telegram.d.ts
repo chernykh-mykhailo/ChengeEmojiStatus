@@ -22,6 +22,7 @@ export interface TelegramWebApp {
   expand: () => void;
   close: () => void;
   isVersionAtLeast: (version: string) => boolean;
+  openTelegramLink?: (url: string) => void;
   requestEmojiStatusAccess: (callback?: (granted: boolean) => void) => void;
   showPopup: (params: { title?: string; message: string; buttons?: { id?: string; type?: string; text?: string }[] }, callback?: (buttonId: string) => void) => void;
   showAlert: (message: string, callback?: () => void) => void;

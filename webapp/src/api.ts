@@ -55,7 +55,7 @@ export const api = {
     });
   },
 
-  getSims: (): Promise<{ state: SimsState }> => {
+  getSims: (): Promise<{ state: SimsState; bot?: string | null }> => {
     return request('/api/users/sims');
   },
 

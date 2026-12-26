@@ -57,6 +57,8 @@ async function bootstrap() {
   configuredBot.start({
     onStart: (botInfo) => {
       console.log(`🤖 Telegram Bot @${botInfo.username} started successfully!`);
+      simsService.self = botInfo.username ?? null;
+      void simsService.getPlumbob(0);
     },
   });
 

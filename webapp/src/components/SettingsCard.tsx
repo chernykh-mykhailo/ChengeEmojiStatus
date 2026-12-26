@@ -9,9 +9,9 @@ interface SettingsCardProps {
 }
 
 const SIMS_HINTS: Partial<Record<SimsState, string>> = {
-  ready: 'Який саме ромбик, вибираєш у Sims-боті: за настроєм, твій колір або мікс',
-  off: 'Ромбик у Sims-боті вимкнений, тож поки міняються лише твої емодзі. Увімкни його там: ⚙️ → 💎 Ромбик у статусі',
-  unreachable: 'Sims-бот зараз не відповідає, тож поки міняються лише твої емодзі',
+  ready: 'Який саме ромбик, вибираєш там: за настроєм, твій колір або мікс',
+  off: 'Ромбик там вимкнений, тож поки міняються лише твої емодзі. Увімкни його: ⚙️ → 💎 Ромбик у статусі',
+  unreachable: 'Бот зараз не відповідає, тож поки міняються лише твої емодзі',
 };
 
 const DAYS = [
@@ -29,9 +29,13 @@ export const SettingsCard: React.FC<SettingsCardProps> = ({ user, onSettingsUpda
   const [testResult, setTestResult] = useState<string | null>(null);
 
   const [sims, setSims] = useState<SimsState>('none');
+  const [simsBot, setSimsBot] = useState<string | null>(null);
 
   // Asked again after the switch: only then the server knows whether there is a plumbob
-  const refreshSims = () => api.getSims().then((res) => setSims(res.state)).catch(() => {});
+  const refreshSims = () => api.getSims().then((res) => {
+    setSims(res.state);
+    setSimsBot(res.bot ?? null);
+  }).catch(() => {});
   useEffect(() => { refreshSims(); }, []);
 
   // Optimistic UI update: updates screen immediately (0ms), syncs to backend in background
@@ -89,6 +93,8 @@ export const SettingsCard: React.FC<SettingsCardProps> = ({ user, onSettingsUpda
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Помилка';
       setTestResult(`Помилка: ${msg}`);
+      // The permission may be gone: then the card asking for it comes back
+      api.getProfile().then((res) => onSettingsUpdated(res.user)).catch(() => {});
       window.Telegram?.WebApp.HapticFeedback?.notificationOccurred('error');
     } finally {
       setTesting(false);
@@ -155,6 +161,22 @@ export const SettingsCard: React.FC<SettingsCardProps> = ({ user, onSettingsUpda
             <h3 id="sims-label" className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
               💎 По черзі з ромбиком Sims
             </h3>
+            {simsBot && (
+              <a
+                href={`https://t.me/${simsBot}`}
+                target="_blank"
+                rel="noreferrer"
+                onClick={(e) => {
+                  const tg = window.Telegram?.WebApp;
+                  if (!tg?.openTelegramLink) return;
+                  e.preventDefault();
+                  tg.openTelegramLink(`https://t.me/${simsBot}`);
+                }}
+                className="inline-block py-1 text-xs font-medium text-blue-600 dark:text-blue-400"
+              >
+                @{simsBot}
+              </a>
+            )}
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
               {(user.simsLinked && SIMS_HINTS[sims]) || 'Твій емодзі, потім ромбик, потім знову твій'}
             </p>

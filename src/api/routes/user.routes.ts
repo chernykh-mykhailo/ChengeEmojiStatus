@@ -45,7 +45,8 @@ export function createUserRoutes(userService: UserService, simsService: SimsServ
     const dbUser = userService.getUser(user.id);
     if (!simsService.configured) return c.json({ state: 'none' });
     const active = dbUser?.simsLinked && dbUser.isRotationEnabled && dbUser.accessGranted;
-    return c.json({ state: active ? await simsService.getState(user.id) : 'idle' });
+    const state = active ? await simsService.getState(user.id) : 'idle';
+    return c.json({ state, bot: await simsService.getBot() });
   });
 
   router.post('/access', async (c) => {

@@ -1,4 +1,4 @@
-import type { Api } from 'grammy';
+import { GrammyError, type Api } from 'grammy';
 import type { User } from '../types/index.js';
 import type { SimsService } from './sims.service.js';
 import { UserRepository } from '../database/repositories/user.repository.js';
@@ -33,10 +33,8 @@ export class EmojiService {
       });
       return true;
     } catch (err: unknown) {
-      const errorMsg = err instanceof Error ? err.message : String(err);
-
-      // If user revoked access or is not premium
-      if (errorMsg.includes('USER_NOT_MUTUAL_CONTACT') || errorMsg.includes('BOT_ACCESS_FORBIDDEN')) {
+      // The user took the permission back (USER_PERMISSION_DENIED) or blocked the bot: the app will ask again
+      if (err instanceof GrammyError && (err.error_code === 403 || err.description.includes('USER_PERMISSION_DENIED'))) {
         this.userRepo.setAccessGranted(userId, false);
       }
       throw err;
@@ -74,6 +72,8 @@ export class EmojiService {
   /** Between the turns: keeps the link up and repaints the plumbob when the mood has changed */
   public async refreshSims(): Promise<void> {
     if (!this.sims.configured) return;
+    // Says hello about nobody, so that the Sims bot knows us even when no one is linked yet
+    await this.sims.getPlumbob(0);
     for (const { telegramId } of this.userRepo.getAllActiveUsers().filter((u) => u.simsLinked)) {
       const plumbob = await this.sims.getPlumbob(telegramId);
       // Read again: the turn may have passed while the Sims bot was answering

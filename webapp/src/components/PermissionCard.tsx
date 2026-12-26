@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ShieldCheck, ShieldAlert, KeyRound, Loader2 } from 'lucide-react';
+import { ShieldAlert, KeyRound, Loader2 } from 'lucide-react';
 import { api } from '../api';
 
 interface PermissionCardProps {
@@ -41,25 +41,8 @@ export const PermissionCard: React.FC<PermissionCardProps> = ({ accessGranted, o
     }
   };
 
-  if (accessGranted) {
-    return (
-      <div className="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/50 rounded-2xl p-4 flex items-center justify-between">
-        <div className="flex items-center space-x-3">
-          <div className="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-900/50 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
-            <ShieldCheck className="w-5 h-5" />
-          </div>
-          <div>
-            <h3 className="text-sm font-semibold text-emerald-900 dark:text-emerald-200">
-              Доступ до статусу активний
-            </h3>
-            <p className="text-xs text-emerald-700/80 dark:text-emerald-400/80">
-              Бот має офіційний дозвіл змінювати ваш емодзі-статус.
-            </p>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  // The badge in the header says it is granted; the card is only for asking
+  if (accessGranted) return null;
 
   return (
     <div className="bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/30 border border-amber-200 dark:border-amber-800/60 rounded-2xl p-4 shadow-sm">
