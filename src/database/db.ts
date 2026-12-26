@@ -82,6 +82,12 @@ export function getDatabase(): DatabaseSync {
   try {
     dbInstance.exec("ALTER TABLE users ADD COLUMN target_days TEXT NOT NULL DEFAULT '[1,2,3,4,5,6,7]';");
   } catch {}
+  // Link with the Sims bot: on or off, how many turns it has had, and what of it is shown now
+  for (const column of ['sims_linked INTEGER NOT NULL DEFAULT 0', 'sims_turns INTEGER NOT NULL DEFAULT 0', 'sims_shown TEXT', 'sims_emoji_id TEXT']) {
+    try {
+      dbInstance.exec(`ALTER TABLE users ADD COLUMN ${column};`);
+    } catch {}
+  }
 
   return dbInstance;
 }

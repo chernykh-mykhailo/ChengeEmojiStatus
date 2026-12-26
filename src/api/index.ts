@@ -7,6 +7,7 @@ import type { UserService } from '../services/user.service.js';
 import type { EmojiService } from '../services/emoji.service.js';
 import type { EmojiImageService } from '../services/emoji-image.service.js';
 import type { PackService } from '../services/pack.service.js';
+import type { SimsService } from '../services/sims.service.js';
 import type { AppEnv } from '../types/index.js';
 import { telegramAuthMiddleware } from './middleware/auth.js';
 import { createUserRoutes } from './routes/user.routes.js';
@@ -17,7 +18,8 @@ export function createApiServer(
   userService: UserService,
   emojiService: EmojiService,
   emojiImageService: EmojiImageService,
-  packService: PackService
+  packService: PackService,
+  simsService: SimsService
 ) {
   const app = new Hono<AppEnv>();
 
@@ -37,7 +39,7 @@ export function createApiServer(
   // Protected API routes under /api
   const api = new Hono<AppEnv>();
   api.use('*', telegramAuthMiddleware);
-  api.route('/users', createUserRoutes(userService));
+  api.route('/users', createUserRoutes(userService, simsService));
   api.route('/emojis', createEmojiRoutes(userService, emojiService, emojiImageService));
 
   api.route('/packs', createPackRoutes(userService, packService));

@@ -1,12 +1,18 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Clock, Shuffle, ArrowRightLeft, Play, Loader2, Check, Repeat } from 'lucide-react';
-import type { User, ScheduleFrequency } from '../types';
+import type { User, ScheduleFrequency, SimsState } from '../types';
 import { api } from '../api';
 
 interface SettingsCardProps {
   user: User;
   onSettingsUpdated: (updatedUser: User) => void;
 }
+
+const SIMS_HINTS: Partial<Record<SimsState, string>> = {
+  ready: 'Який саме ромбик, вибираєш у Sims-боті: за настроєм, твій колір або мікс',
+  off: 'Ромбик у Sims-боті вимкнений, тож поки міняються лише твої емодзі. Увімкни його там: ⚙️ → 💎 Ромбик у статусі',
+  unreachable: 'Sims-бот зараз не відповідає, тож поки міняються лише твої емодзі',
+};
 
 const DAYS = [
   { id: 1, label: 'Пн' },
@@ -21,6 +27,12 @@ const DAYS = [
 export const SettingsCard: React.FC<SettingsCardProps> = ({ user, onSettingsUpdated }) => {
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<string | null>(null);
+
+  const [sims, setSims] = useState<SimsState>('none');
+
+  // Asked again after the switch: only then the server knows whether there is a plumbob
+  const refreshSims = () => api.getSims().then((res) => setSims(res.state)).catch(() => {});
+  useEffect(() => { refreshSims(); }, []);
 
   // Optimistic UI update: updates screen immediately (0ms), syncs to backend in background
   const applySetting = (payload: Parameters<typeof api.updateSettings>[0]) => {
@@ -37,12 +49,14 @@ export const SettingsCard: React.FC<SettingsCardProps> = ({ user, onSettingsUpda
       ...(payload.intervalHours !== undefined ? { intervalHours: payload.intervalHours } : {}),
       ...(payload.targetDays ? { targetDays: payload.targetDays } : {}),
       ...(payload.rotateHour !== undefined ? { rotateHour: payload.rotateHour } : {}),
+      ...(payload.simsLinked !== undefined ? { simsLinked: payload.simsLinked } : {}),
     };
     onSettingsUpdated(optimisticUser);
 
     // 3. Background network sync
     api.updateSettings(payload).then((res) => {
       onSettingsUpdated(res.user);
+      if (payload.simsLinked !== undefined || payload.isRotationEnabled !== undefined) refreshSims();
     }).catch((err) => {
       console.error('Failed to sync settings:', err);
       // Revert if network error
@@ -133,6 +147,35 @@ export const SettingsCard: React.FC<SettingsCardProps> = ({ user, onSettingsUpda
           <span>Випадково</span>
         </button>
       </div>
+
+      {/* Own emojis and the Sims plumbob in turn */}
+      {sims !== 'none' && (
+        <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between gap-3">
+          <div>
+            <h3 id="sims-label" className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+              💎 По черзі з ромбиком Sims
+            </h3>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">
+              {(user.simsLinked && SIMS_HINTS[sims]) || 'Твій емодзі, потім ромбик, потім знову твій'}
+            </p>
+          </div>
+          <button
+            role="switch"
+            aria-checked={user.simsLinked}
+            aria-labelledby="sims-label"
+            onClick={() => applySetting({ simsLinked: !user.simsLinked })}
+            className={`w-12 h-6 flex-shrink-0 flex items-center rounded-full p-1 transition-colors duration-150 ease-in-out cursor-pointer active:scale-95 ${
+              user.simsLinked ? 'bg-blue-600' : 'bg-zinc-300 dark:bg-zinc-700'
+            }`}
+          >
+            <div
+              className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform duration-150 ease-in-out ${
+                user.simsLinked ? 'translate-x-6' : 'translate-x-0'
+              }`}
+            />
+          </button>
+        </div>
+      )}
 
       {/* Frequency Tabs */}
       <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800/80 space-y-2">

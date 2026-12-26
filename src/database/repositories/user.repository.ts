@@ -12,6 +12,10 @@ interface UserRow {
   target_days?: string;
   current_emoji_index: number;
   access_granted: number;
+  sims_linked: number;
+  sims_turns: number;
+  sims_shown: string | null;
+  sims_emoji_id: string | null;
   rotate_hour: number;
   last_rotated_at: string | null;
   created_at: string;
@@ -39,6 +43,10 @@ function mapRowToUser(row: UserRow): User {
     targetDays: parseTargetDays(row.target_days),
     currentEmojiIndex: Number(row.current_emoji_index),
     accessGranted: Boolean(row.access_granted),
+    simsLinked: Boolean(row.sims_linked),
+    simsTurns: Number(row.sims_turns),
+    simsShown: row.sims_shown as User['simsShown'],
+    simsEmojiId: row.sims_emoji_id,
     rotateHour: Number(row.rotate_hour),
     lastRotatedAt: row.last_rotated_at,
     createdAt: row.created_at,
@@ -98,13 +106,14 @@ export class UserRepository {
     const intervalHours = settings.intervalHours !== undefined ? settings.intervalHours : user.intervalHours;
     const targetDaysJson = settings.targetDays ? JSON.stringify(settings.targetDays) : JSON.stringify(user.targetDays);
     const rotateHour = settings.rotateHour !== undefined ? settings.rotateHour : user.rotateHour;
+    const simsLinked = settings.simsLinked ?? user.simsLinked;
 
     const stmt = this.db.prepare(`
       UPDATE users
-      SET is_rotation_enabled = ?, rotation_mode = ?, frequency = ?, interval_hours = ?, target_days = ?, rotate_hour = ?, updated_at = ?
+      SET is_rotation_enabled = ?, rotation_mode = ?, frequency = ?, interval_hours = ?, target_days = ?, rotate_hour = ?, sims_linked = ?, updated_at = ?
       WHERE telegram_id = ?
     `);
-    stmt.run(isRotationEnabled, rotationMode, frequency, intervalHours, targetDaysJson, rotateHour, new Date().toISOString(), telegramId);
+    stmt.run(isRotationEnabled, rotationMode, frequency, intervalHours, targetDaysJson, rotateHour, simsLinked ? 1 : 0, new Date().toISOString(), telegramId);
 
     return this.getById(telegramId);
   }
@@ -112,11 +121,26 @@ export class UserRepository {
   public updateEmojiIndex(telegramId: number, newIndex: number): void {
     const stmt = this.db.prepare(`
       UPDATE users 
-      SET current_emoji_index = ?, last_rotated_at = ?, updated_at = ?
+      SET current_emoji_index = ?, sims_shown = NULL, sims_emoji_id = NULL, last_rotated_at = ?, updated_at = ?
       WHERE telegram_id = ?
     `);
     const now = new Date().toISOString();
     stmt.run(newIndex, now, now, telegramId);
+  }
+
+  /** The plumbob had its turn */
+  public updateSimsTurn(telegramId: number, shown: 'mood' | 'pick', emojiId: string): void {
+    const now = new Date().toISOString();
+    this.db.prepare(`
+      UPDATE users
+      SET sims_shown = ?, sims_emoji_id = ?, sims_turns = sims_turns + 1, last_rotated_at = ?, updated_at = ?
+      WHERE telegram_id = ?
+    `).run(shown, emojiId, now, now, telegramId);
+  }
+
+  /** Same turn, new colour */
+  public updateSimsEmoji(telegramId: number, emojiId: string): void {
+    this.db.prepare('UPDATE users SET sims_emoji_id = ? WHERE telegram_id = ?').run(emojiId, telegramId);
   }
 
   public getAllActiveUsers(): User[] {

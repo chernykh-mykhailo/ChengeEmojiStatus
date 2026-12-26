@@ -15,5 +15,7 @@ services:
       - DB_PATH=/app/data/bot.db
       - APP_TIMEZONE=${APP_TIMEZONE:-Europe/Kyiv}
       - TZ=${APP_TIMEZONE:-Europe/Kyiv}
+      - SIMS_URL=${SIMS_URL:-}
+      - SIMS_LINK_KEY=${SIMS_LINK_KEY:-}
     volumes:
       - ./data:/app/data

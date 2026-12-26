@@ -1,4 +1,4 @@
-import type { UserProfileResponse, EmojiItem, User, RotationMode, ScheduleFrequency, PackSummary, PackDetails } from './types';
+import type { UserProfileResponse, EmojiItem, User, RotationMode, ScheduleFrequency, PackSummary, PackDetails, SimsState } from './types';
 
 function getInitData(): string {
   if (typeof window !== 'undefined' && window.Telegram?.WebApp?.initData) {
@@ -47,11 +47,16 @@ export const api = {
     intervalHours?: number;
     targetDays?: number[];
     rotateHour?: number;
+    simsLinked?: boolean;
   }): Promise<{ success: boolean; user: User }> => {
     return request('/api/users/settings', {
       method: 'PATCH',
       body: JSON.stringify(settings),
     });
+  },
+
+  getSims: (): Promise<{ state: SimsState }> => {
+    return request('/api/users/sims');
   },
 
   addEmoji: (customEmojiId: string, label?: string): Promise<{ success: boolean; item: EmojiItem }> => {

@@ -12,6 +12,10 @@ export interface User {
   targetDays: number[]; // 1 = Monday ... 7 = Sunday
   currentEmojiIndex: number;
   accessGranted: boolean;
+  simsLinked: boolean; // Own emojis and the Sims plumbob in turn
+  simsTurns: number; // How many turns the plumbob has had
+  simsShown: 'mood' | 'pick' | null; // What the plumbob shows now, null = an own emoji is on
+  simsEmojiId: string | null;
   rotateHour: number; // 0-23 in configured timezone
   lastRotatedAt: string | null;
   createdAt: string;
@@ -61,7 +65,11 @@ export interface UpdateSettingsInput {
   intervalHours?: number;
   targetDays?: number[];
   rotateHour?: number;
+  simsLinked?: boolean;
 }
+
+/** 'none' = this server has no link configured, 'off' = no plumbob switched on in the Sims bot */
+export type SimsState = 'none' | 'ready' | 'off' | 'unreachable';
 
 export interface AppEnv {
   Variables: {

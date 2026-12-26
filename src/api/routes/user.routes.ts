@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { UserService } from '../../services/user.service.js';
+import type { SimsService } from '../../services/sims.service.js';
 import type { AppEnv, WebAppUser } from '../../types/index.js';
 
 const settingsSchema = z.object({
@@ -10,13 +11,14 @@ const settingsSchema = z.object({
   intervalHours: z.number().int().min(1).max(24).optional(),
   targetDays: z.array(z.number().int().min(1).max(7)).optional(),
   rotateHour: z.number().int().min(0).max(23).optional(),
+  simsLinked: z.boolean().optional(),
 });
 
 const accessSchema = z.object({
   granted: z.boolean(),
 });
 
-export function createUserRoutes(userService: UserService) {
+export function createUserRoutes(userService: UserService, simsService: SimsService) {
   const router = new Hono<AppEnv>();
 
   router.get('/me', (c) => {
@@ -35,6 +37,15 @@ export function createUserRoutes(userService: UserService) {
       emojis,
       recentLogs: logs,
     });
+  });
+
+  // Whether the Sims bot answers and has a plumbob for this user. Asked only once the link is on: asking takes the status over
+  router.get('/sims', async (c) => {
+    const user = c.get('telegramUser') as WebAppUser;
+    const dbUser = userService.getUser(user.id);
+    if (!simsService.configured) return c.json({ state: 'none' });
+    const active = dbUser?.simsLinked && dbUser.isRotationEnabled && dbUser.accessGranted;
+    return c.json({ state: active ? await simsService.getState(user.id) : 'idle' });
   });
 
   router.post('/access', async (c) => {

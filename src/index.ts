@@ -8,6 +8,7 @@ import { UserService } from './services/user.service.js';
 import { EmojiService } from './services/emoji.service.js';
 import { EmojiImageService } from './services/emoji-image.service.js';
 import { PackService } from './services/pack.service.js';
+import { SimsService } from './services/sims.service.js';
 import { SchedulerService } from './services/scheduler.service.js';
 import { createBot } from './bot/index.js';
 import { createApiServer } from './api/index.js';
@@ -27,7 +28,8 @@ async function bootstrap() {
   const dummyEmojiService = {} as EmojiService;
   const bot = createBot(userService, dummyEmojiService);
 
-  const emojiService = new EmojiService(bot.api, userRepo, emojiRepo, logRepo);
+  const simsService = new SimsService();
+  const emojiService = new EmojiService(bot.api, userRepo, emojiRepo, logRepo, simsService);
   const emojiImageService = new EmojiImageService(bot.api);
   const packService = new PackService(bot.api, new PackRepository(), emojiImageService);
 
@@ -39,7 +41,7 @@ async function bootstrap() {
   scheduler.start();
 
   // 5. Initialize Web API Server
-  const app = createApiServer(userService, emojiService, emojiImageService, packService);
+  const app = createApiServer(userService, emojiService, emojiImageService, packService, simsService);
 
   serve(
     {

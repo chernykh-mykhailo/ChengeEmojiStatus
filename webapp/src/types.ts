@@ -12,11 +12,15 @@ export interface User {
   targetDays: number[];
   currentEmojiIndex: number;
   accessGranted: boolean;
+  simsLinked: boolean;
   rotateHour: number;
   lastRotatedAt: string | null;
   createdAt: string;
   updatedAt: string;
 }
+
+/** 'none' = no link on this server, 'idle' = switched off, 'off' = no plumbob switched on in the Sims bot */
+export type SimsState = 'none' | 'idle' | 'ready' | 'off' | 'unreachable';
 
 export interface EmojiItem {
   id: number;

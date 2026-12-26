@@ -6,6 +6,7 @@ import { env } from '../config/env.js';
 
 export class SchedulerService {
   private cronJob: Cron | null = null;
+  private simsJob: Cron | null = null;
   private isProcessing = false;
 
   constructor(
@@ -21,10 +22,15 @@ export class SchedulerService {
       await this.runHourlyCheck();
     });
 
+    // Not at minute 0, so as not to meet the rotation itself
+    this.simsJob = new Cron('2-59/5 * * * *', { protect: true }, () => this.emojiService.refreshSims());
+
     console.log(`[Scheduler] Started cron job (hourly checks in timezone ${env.APP_TIMEZONE})`);
   }
 
   public stop(): void {
+    this.simsJob?.stop();
+    this.simsJob = null;
     if (this.cronJob) {
       this.cronJob.stop();
       this.cronJob = null;

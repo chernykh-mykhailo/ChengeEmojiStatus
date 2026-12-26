@@ -10,6 +10,9 @@ const envSchema = z.object({
   PORT: z.coerce.number().default(3000),
   DB_PATH: z.string().default('./data/bot.db'),
   APP_TIMEZONE: z.string().default('Europe/Kyiv'),
+  // Link with the Sims Life Helper bot; both empty = no link
+  SIMS_URL: z.string().url().or(z.literal('')).default(''),
+  SIMS_LINK_KEY: z.string().min(32, 'SIMS_LINK_KEY needs at least 32 characters').or(z.literal('')).default(''),
 });
 
 export type Env = z.infer<typeof envSchema>;

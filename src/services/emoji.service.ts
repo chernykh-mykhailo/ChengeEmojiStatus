@@ -1,4 +1,6 @@
 import type { Api } from 'grammy';
+import type { User } from '../types/index.js';
+import type { SimsService } from './sims.service.js';
 import { UserRepository } from '../database/repositories/user.repository.js';
 import { EmojiRepository } from '../database/repositories/emoji.repository.js';
 import { LogRepository } from '../database/repositories/log.repository.js';
@@ -14,7 +16,8 @@ export class EmojiService {
     private api: Api,
     private userRepo: UserRepository,
     private emojiRepo: EmojiRepository,
-    private logRepo: LogRepository
+    private logRepo: LogRepository,
+    private sims: SimsService
   ) {}
 
   public async setStatus(
@@ -53,6 +56,38 @@ export class EmojiService {
     }
   }
 
+  /**
+   * The plumbob's turn, right after an own emoji. With both the mood and picked colours on in the Sims bot
+   * its turns alternate too: the mood, then a random picked colour. Null = nothing to show, an own emoji goes instead.
+   */
+  private async simsTurn(user: User, hasOwn: boolean): Promise<{ shown: 'mood' | 'pick'; emojiId: string } | null> {
+    if (!user.simsLinked || (user.simsShown && hasOwn)) return null;
+    const plumbob = await this.sims.getPlumbob(user.telegramId);
+    if (!plumbob?.on) return null;
+
+    const { mood, picks } = plumbob;
+    if (mood && (!picks.length || user.simsTurns % 2 === 0)) return { shown: 'mood', emojiId: mood };
+    if (!picks.length) return null;
+    return { shown: 'pick', emojiId: picks[Math.floor(Math.random() * picks.length)] };
+  }
+
+  /** Between the turns: keeps the link up and repaints the plumbob when the mood has changed */
+  public async refreshSims(): Promise<void> {
+    if (!this.sims.configured) return;
+    for (const { telegramId } of this.userRepo.getAllActiveUsers().filter((u) => u.simsLinked)) {
+      const plumbob = await this.sims.getPlumbob(telegramId);
+      // Read again: the turn may have passed while the Sims bot was answering
+      const user = this.userRepo.getById(telegramId);
+      if (!plumbob?.mood || user?.simsShown !== 'mood' || user.simsEmojiId === plumbob.mood) continue;
+      try {
+        await this.setStatus(telegramId, plumbob.mood);
+        this.userRepo.updateSimsEmoji(telegramId, plumbob.mood);
+      } catch (err) {
+        console.warn(`[Sims] Could not repaint the plumbob for ${telegramId}:`, err instanceof Error ? err.message : err);
+      }
+    }
+  }
+
   public async rotateUserEmoji(userId: number, durationSeconds?: number): Promise<RotationResult> {
     const user = this.userRepo.getById(userId);
     if (!user) {
@@ -64,6 +99,20 @@ export class EmojiService {
     }
 
     const emojis = this.emojiRepo.getByUserId(userId);
+    const sims = await this.simsTurn(user, emojis.length > 0);
+    if (sims) {
+      try {
+        await this.setStatus(userId, sims.emojiId);
+        this.userRepo.updateSimsTurn(userId, sims.shown, sims.emojiId);
+        this.logRepo.logRotation(userId, sims.emojiId, 'success');
+        return { success: true, customEmojiId: sims.emojiId };
+      } catch (err: unknown) {
+        const errorMsg = err instanceof Error ? err.message : String(err);
+        this.logRepo.logRotation(userId, sims.emojiId, 'failed', errorMsg);
+        return { success: false, error: errorMsg };
+      }
+    }
+
     if (emojis.length === 0) {
       return { success: false, error: 'No custom emojis configured in user list' };
     }
