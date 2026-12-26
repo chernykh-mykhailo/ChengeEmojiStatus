@@ -13,9 +13,13 @@ export const App: React.FC = () => {
   const [data, setData] = useState<UserProfileResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  // The bot's button under a pack link opens the app with ?pack=name
+  // The bot's button under a pack link opens the app with ?pack=name,
+  // other bots link to t.me/<bot>?startapp=name
   const [picker, setPicker] = useState<{ pack?: string } | null>(() => {
-    const pack = new URLSearchParams(window.location.search).get('pack');
+    const query = new URLSearchParams(window.location.search);
+    const pack = query.get('pack')
+      ?? window.Telegram?.WebApp.initDataUnsafe?.start_param
+      ?? query.get('tgWebAppStartParam');
     return pack ? { pack } : null;
   });
 

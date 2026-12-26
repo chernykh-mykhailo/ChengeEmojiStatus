@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Clock, Shuffle, ArrowRightLeft, Play, Loader2, Check, Repeat } from 'lucide-react';
 import type { User, ScheduleFrequency, SimsState } from '../types';
 import { api } from '../api';
+import { TelegramLink } from './TelegramLink';
 
 interface SettingsCardProps {
   user: User;
@@ -161,22 +162,7 @@ export const SettingsCard: React.FC<SettingsCardProps> = ({ user, onSettingsUpda
             <h3 id="sims-label" className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
               💎 По черзі з ромбиком Sims
             </h3>
-            {simsBot && (
-              <a
-                href={`https://t.me/${simsBot}`}
-                target="_blank"
-                rel="noreferrer"
-                onClick={(e) => {
-                  const tg = window.Telegram?.WebApp;
-                  if (!tg?.openTelegramLink) return;
-                  e.preventDefault();
-                  tg.openTelegramLink(`https://t.me/${simsBot}`);
-                }}
-                className="inline-block py-1 text-xs font-medium text-blue-600 dark:text-blue-400"
-              >
-                @{simsBot}
-              </a>
-            )}
+            {simsBot && <TelegramLink username={simsBot} />}
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
               {(user.simsLinked && SIMS_HINTS[sims]) || 'Твій емодзі, потім ромбик, потім знову твій'}
             </p>

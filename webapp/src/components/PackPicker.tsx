@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { X, Check, Loader2 } from 'lucide-react';
 import type { EmojiItem, PackDetails, PackEmoji, PackSummary } from '../types';
 import { api } from '../api';
+import { TelegramLink } from './TelegramLink';
 import { parsePackName } from '../packLink';
 
 interface PackPickerProps {
@@ -10,6 +11,9 @@ interface PackPickerProps {
   onAdded: (items: EmojiItem[]) => void;
   onClose: () => void;
 }
+
+/** Makes emoji packs; its "pack is ready" message links back here */
+const PACK_MAKER = 'EmojiStickerCopyBot';
 
 const errorText = (err: unknown) => (err instanceof Error ? err.message : 'Щось пішло не так');
 
@@ -204,11 +208,17 @@ export const PackPicker: React.FC<PackPickerProps> = ({ initialPack, emojis, onA
               <div className="grid grid-cols-6 gap-2">{pack.emojis.map(tile)}</div>
             </>
           ) : (
-            <p className="text-xs text-zinc-500 text-center mt-8 px-6">
-              {packs.length > 0
-                ? 'Оберіть пак вище або вставте посилання на новий.'
-                : 'Вставте посилання на емодзі-пак, і тут з’являться всі його емодзі.'}
-            </p>
+            <div className="text-xs text-zinc-500 text-center mt-8 px-6 space-y-3">
+              <p>
+                {packs.length > 0
+                  ? 'Оберіть пак вище або вставте посилання на новий.'
+                  : 'Вставте посилання на емодзі-пак, і тут з’являться всі його емодзі.'}
+              </p>
+              <p>
+                Хочете свій пак? Зробіть його в{' '}
+                <TelegramLink username={PACK_MAKER} />
+              </p>
+            </div>
           )}
         </div>
 

@@ -13,6 +13,7 @@ export interface TelegramWebApp {
     user?: TelegramWebAppUser;
     auth_date?: number;
     hash?: string;
+    start_param?: string;
   };
   colorScheme: 'light' | 'dark';
   themeParams: Record<string, string>;
