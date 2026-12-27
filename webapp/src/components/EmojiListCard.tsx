@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Plus, Trash2, SmilePlus, HelpCircle, GripVertical, ChevronUp, ChevronDown, LayoutGrid } from 'lucide-react';
 import type { EmojiItem } from '../types';
 import { api } from '../api';
+import { t } from '../texts';
 
 interface EmojiListCardProps {
   emojis: EmojiItem[];
@@ -39,7 +40,7 @@ export const EmojiListCard: React.FC<EmojiListCardProps> = ({
       setLabelInput('');
       window.Telegram?.WebApp.HapticFeedback?.notificationOccurred('success');
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Помилка додавання';
+      const msg = err instanceof Error ? err.message : t.addFailed;
       alert(msg);
       window.Telegram?.WebApp.HapticFeedback?.notificationOccurred('error');
     } finally {
@@ -94,7 +95,7 @@ export const EmojiListCard: React.FC<EmojiListCardProps> = ({
         <div className="flex items-center space-x-2">
           <SmilePlus className="w-4 h-4 text-blue-500" />
           <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-            Список емодзі ({emojis.length})
+            {t.list(emojis.length)}
           </h2>
         </div>
         <button
@@ -102,7 +103,7 @@ export const EmojiListCard: React.FC<EmojiListCardProps> = ({
           className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 text-xs flex items-center space-x-1"
         >
           <HelpCircle className="w-3.5 h-3.5" />
-          <span>Як отримати ID?</span>
+          <span>{t.howToGetId}</span>
         </button>
       </div>
 
@@ -112,17 +113,17 @@ export const EmojiListCard: React.FC<EmojiListCardProps> = ({
         className="w-full flex items-center justify-center space-x-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold py-2.5 rounded-xl cursor-pointer"
       >
         <LayoutGrid className="w-4 h-4" />
-        <span>Обрати з емодзі-паку</span>
+        <span>{t.pickFromPack}</span>
       </button>
 
       {showHelper && (
         <div className="bg-blue-50 dark:bg-blue-950/40 border border-blue-200/70 dark:border-blue-800/50 rounded-xl p-3 text-xs text-blue-900 dark:text-blue-300 space-y-1">
-          <p className="font-semibold">💡 Найпростіший спосіб додати емодзі:</p>
+          <p className="font-semibold">{t.helpTitle}</p>
           <p>
-            Просто <b>надішліть будь-яке повідомлення з преміум-емодзі в чат з ботом</b>! Бот автоматично розпізнає їх та додасть до вашого списку.
+            {t.helpBefore}<b>{t.helpBold}</b>{t.helpAfter}
           </p>
           <p className="text-[11px] text-zinc-400 mt-1">
-            Порядок можна змінювати перетягуванням або стрілочками вгору/вниз.
+            {t.helpOrder}
           </p>
         </div>
       )}
@@ -130,10 +131,10 @@ export const EmojiListCard: React.FC<EmojiListCardProps> = ({
       {emojis.length === 0 ? (
         <div className="text-center py-6 px-4 bg-zinc-50 dark:bg-zinc-800/40 rounded-xl border border-dashed border-zinc-200 dark:border-zinc-800">
           <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            У вас поки немає доданих емодзі для ротації.
+            {t.listEmpty}
           </p>
           <p className="text-[11px] text-zinc-400 mt-1">
-            Оберіть їх із паку, надішліть емодзі в чат або введіть ID нижче.
+            {t.listEmptyHint}
           </p>
         </div>
       ) : (
@@ -192,7 +193,7 @@ export const EmojiListCard: React.FC<EmojiListCardProps> = ({
 
                   {isCurrent && (
                     <span className="text-[9px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 bg-blue-100 dark:bg-blue-900/60 px-1.5 py-0.5 rounded-md flex-shrink-0">
-                      Активний
+                      {t.active}
                     </span>
                   )}
                 </div>
@@ -203,7 +204,7 @@ export const EmojiListCard: React.FC<EmojiListCardProps> = ({
                     onClick={() => moveEmoji(index, index - 1)}
                     disabled={index === 0}
                     className="p-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 disabled:opacity-20 transition-all cursor-pointer"
-                    title="Підняти вгору"
+                    title={t.moveUp}
                   >
                     <ChevronUp className="w-3.5 h-3.5" />
                   </button>
@@ -211,14 +212,14 @@ export const EmojiListCard: React.FC<EmojiListCardProps> = ({
                     onClick={() => moveEmoji(index, index + 1)}
                     disabled={index === emojis.length - 1}
                     className="p-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 disabled:opacity-20 transition-all cursor-pointer"
-                    title="Опустити вниз"
+                    title={t.moveDown}
                   >
                     <ChevronDown className="w-3.5 h-3.5" />
                   </button>
                   <button
                     onClick={() => handleDelete(emoji.id)}
                     className="p-1 text-zinc-400 hover:text-rose-500 dark:hover:text-rose-400 transition-colors ml-1 cursor-pointer"
-                    title="Видалити"
+                    title={t.remove}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -236,7 +237,7 @@ export const EmojiListCard: React.FC<EmojiListCardProps> = ({
             type="text"
             value={customEmojiIdInput}
             onChange={(e) => setCustomEmojiIdInput(e.target.value)}
-            placeholder="Custom Emoji ID (число)"
+            placeholder={t.idPlaceholder}
             className="flex-1 bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 text-xs px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 focus:outline-none focus:border-blue-500 font-mono"
           />
           <button

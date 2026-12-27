@@ -1,6 +1,7 @@
 import React from 'react';
 import { History, CheckCircle2, XCircle } from 'lucide-react';
 import type { RotationLog } from '../types';
+import { intl, t } from '../texts';
 
 interface LogsCardProps {
   logs: RotationLog[];
@@ -14,7 +15,7 @@ export const LogsCard: React.FC<LogsCardProps> = ({ logs }) => {
       <div className="flex items-center space-x-2">
         <History className="w-4 h-4 text-zinc-400" />
         <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-          Історія змін
+          {t.history}
         </h2>
       </div>
 
@@ -37,7 +38,7 @@ export const LogsCard: React.FC<LogsCardProps> = ({ logs }) => {
                 </span>
               </div>
               <span className="text-[10px] text-zinc-400 flex-shrink-0">
-                {new Date(log.createdAt).toLocaleDateString([], {
+                {new Date(log.createdAt).toLocaleDateString(intl, {
                   month: 'short',
                   day: 'numeric',
                   hour: '2-digit',

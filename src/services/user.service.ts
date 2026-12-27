@@ -3,6 +3,8 @@ import { EmojiRepository } from '../database/repositories/emoji.repository.js';
 import { LogRepository } from '../database/repositories/log.repository.js';
 import type { User, EmojiItem, UpdateSettingsInput, RotationLog } from '../types/index.js';
 
+export class AlreadyAddedError extends Error {}
+
 export class UserService {
   constructor(
     private userRepo: UserRepository,
@@ -32,7 +34,7 @@ export class UserService {
 
   public addEmoji(userId: number, customEmojiId: string, label?: string | null): EmojiItem {
     if (this.emojiRepo.exists(userId, customEmojiId)) {
-      throw new Error('This custom emoji is already in your rotation list');
+      throw new AlreadyAddedError(`Emoji ${customEmojiId} is already in the list`);
     }
     return this.emojiRepo.add(userId, customEmojiId, label);
   }

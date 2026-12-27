@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ShieldAlert, KeyRound, Loader2 } from 'lucide-react';
 import { api } from '../api';
+import { t } from '../texts';
 
 interface PermissionCardProps {
   accessGranted: boolean;
@@ -13,7 +14,7 @@ export const PermissionCard: React.FC<PermissionCardProps> = ({ accessGranted, o
   const handleRequestPermission = () => {
     const tg = window.Telegram?.WebApp;
     if (!tg) {
-      alert('Telegram WebApp SDK не знайдено (відкрийте у Telegram).');
+      alert(t.noTelegram);
       return;
     }
 
@@ -37,7 +38,7 @@ export const PermissionCard: React.FC<PermissionCardProps> = ({ accessGranted, o
       });
     } else {
       setLoading(false);
-      alert('Метод requestEmojiStatusAccess не підтримується вашим клієнтом Telegram (потрібен Telegram з підтримкою Bot API 8.0+).');
+      alert(t.oldTelegram);
     }
   };
 
@@ -52,10 +53,10 @@ export const PermissionCard: React.FC<PermissionCardProps> = ({ accessGranted, o
         </div>
         <div className="flex-1">
           <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
-            Надайте дозвіл на зміну емодзі
+            {t.askTitle}
           </h3>
           <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1 leading-relaxed">
-            Telegram вимагає разового підтвердження від вас, щоб бот міг щодня встановлювати новий емодзі-статус.
+            {t.askText}
           </p>
           <button
             onClick={handleRequestPermission}
@@ -67,7 +68,7 @@ export const PermissionCard: React.FC<PermissionCardProps> = ({ accessGranted, o
             ) : (
               <>
                 <ShieldAlert className="w-4 h-4" />
-                <span>Надати дозвіл Telegram</span>
+                <span>{t.askButton}</span>
               </>
             )}
           </button>

@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Loader2, AlertCircle } from 'lucide-react';
 import { api } from './api';
+import { t } from './texts';
 import type { UserProfileResponse, User, EmojiItem } from './types';
 import { Header } from './components/Header';
 import { PermissionCard } from './components/PermissionCard';
@@ -30,7 +31,7 @@ export const App: React.FC = () => {
       const res = await api.getProfile();
       setData(res);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Не вдалося завантажити дані';
+      const msg = err instanceof Error ? err.message : t.loadFailedText;
       setError(msg);
     } finally {
       setLoading(false);
@@ -96,7 +97,7 @@ export const App: React.FC = () => {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center p-4">
         <Loader2 className="w-8 h-8 text-blue-500 animate-spin" />
-        <p className="text-xs text-zinc-500 mt-2 font-medium">Завантаження...</p>
+        <p className="text-xs text-zinc-500 mt-2 font-medium">{t.loading}</p>
       </div>
     );
   }
@@ -108,16 +109,16 @@ export const App: React.FC = () => {
           <AlertCircle className="w-6 h-6" />
         </div>
         <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
-          Помилка завантаження
+          {t.loadFailed}
         </h2>
         <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 max-w-xs">
-          {error || 'Відкрийте додаток через офіційного бота в Telegram.'}
+          {error || t.openInTelegram}
         </p>
         <button
           onClick={loadData}
           className="mt-4 px-4 py-2 bg-blue-600 text-white text-xs font-semibold rounded-xl"
         >
-          Спробувати знову
+          {t.retry}
         </button>
       </div>
     );

@@ -2,10 +2,11 @@ import { GrammyError, type Api } from 'grammy';
 import type { PackRepository } from '../database/repositories/pack.repository.js';
 import type { EmojiImageService } from './emoji-image.service.js';
 import type { PackDetails, PackSummary } from '../types/index.js';
+import type { Texts } from '../locales/index.js';
 
 export class PackError extends Error {
-  constructor(message: string, public status: 400 | 404 | 502) {
-    super(message);
+  constructor(public reason: keyof Texts['errors'], public status: 400 | 404 | 502) {
+    super(reason);
   }
 }
 
@@ -20,7 +21,7 @@ export class PackService {
   public async openPack(userId: number, name: string): Promise<PackDetails> {
     const set = await this.fetchSet(name);
     if (set.sticker_type !== 'custom_emoji') {
-      throw new PackError('Це пак стікерів. Для статусу потрібен емодзі-пак.', 400);
+      throw new PackError('packStickers', 400);
     }
 
     const emojis = set.stickers.flatMap((sticker) => {
@@ -73,10 +74,10 @@ export class PackService {
       return await this.api.getStickerSet(name);
     } catch (err) {
       if (err instanceof GrammyError && err.error_code === 400) {
-        throw new PackError('Такого паку немає. Перевірте посилання.', 404);
+        throw new PackError('packMissing', 404);
       }
       console.error(`[Packs] Failed to load pack ${name}:`, err);
-      throw new PackError('Telegram не відповів. Спробуйте ще раз.', 502);
+      throw new PackError('telegramSilent', 502);
     }
   }
 }

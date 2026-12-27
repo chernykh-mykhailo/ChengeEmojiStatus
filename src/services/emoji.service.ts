@@ -1,14 +1,20 @@
 import { GrammyError, type Api } from 'grammy';
 import type { User } from '../types/index.js';
+import type { Texts } from '../locales/index.js';
 import type { SimsService } from './sims.service.js';
 import { UserRepository } from '../database/repositories/user.repository.js';
 import { EmojiRepository } from '../database/repositories/emoji.repository.js';
 import { LogRepository } from '../database/repositories/log.repository.js';
 
-export interface RotationResult {
-  success: boolean;
-  customEmojiId?: string;
-  error?: string;
+/** One of our own reasons, or what Telegram said */
+export type RotationError = 'noUser' | 'noAccess' | 'noEmojis' | { telegram: string };
+
+export type RotationResult =
+  | { success: true; customEmojiId: string }
+  | { success: false; error: RotationError };
+
+export function rotationError(error: RotationError, texts: Texts): string {
+  return typeof error === 'string' ? texts.errors[error] : error.telegram;
 }
 
 export class EmojiService {
@@ -91,11 +97,11 @@ export class EmojiService {
   public async rotateUserEmoji(userId: number, durationSeconds?: number): Promise<RotationResult> {
     const user = this.userRepo.getById(userId);
     if (!user) {
-      return { success: false, error: 'User not found' };
+      return { success: false, error: 'noUser' };
     }
 
     if (!user.accessGranted) {
-      return { success: false, error: 'Permission not granted by user in Mini App' };
+      return { success: false, error: 'noAccess' };
     }
 
     const emojis = this.emojiRepo.getByUserId(userId);
@@ -109,12 +115,12 @@ export class EmojiService {
       } catch (err: unknown) {
         const errorMsg = err instanceof Error ? err.message : String(err);
         this.logRepo.logRotation(userId, sims.emojiId, 'failed', errorMsg);
-        return { success: false, error: errorMsg };
+        return { success: false, error: { telegram: errorMsg } };
       }
     }
 
     if (emojis.length === 0) {
-      return { success: false, error: 'No custom emojis configured in user list' };
+      return { success: false, error: 'noEmojis' };
     }
 
     let nextIndex = 0;
@@ -144,7 +150,7 @@ export class EmojiService {
     } catch (err: unknown) {
       const errorMsg = err instanceof Error ? err.message : String(err);
       this.logRepo.logRotation(userId, targetEmoji.customEmojiId, 'failed', errorMsg);
-      return { success: false, error: errorMsg };
+      return { success: false, error: { telegram: errorMsg } };
     }
   }
 }

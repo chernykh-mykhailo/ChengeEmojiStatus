@@ -122,7 +122,7 @@ export class SchedulerService {
               `[Scheduler] Rotated emoji for user ${user.telegramId} (${user.frequency}) -> ${result.customEmojiId}`
             );
           } else {
-            console.warn(`[Scheduler] Skipped user ${user.telegramId}: ${result.error}`);
+            console.warn(`[Scheduler] Skipped user ${user.telegramId}: ${typeof result.error === 'string' ? result.error : result.error.telegram}`);
           }
         } catch (err) {
           console.error(`[Scheduler] Unexpected error rotating user ${user.telegramId}:`, err);

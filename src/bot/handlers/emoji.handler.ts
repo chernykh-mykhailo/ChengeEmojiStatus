@@ -1,5 +1,6 @@
 import type { Context, MiddlewareFn } from 'grammy';
 import type { UserService } from '../../services/user.service.js';
+import { textsFor } from '../../locales/index.js';
 
 export function createEmojiCaptureHandler(userService: UserService): MiddlewareFn<Context> {
   return async (ctx, next) => {
@@ -40,9 +41,10 @@ export function createEmojiCaptureHandler(userService: UserService): MiddlewareF
 
     if (addedCount > 0) {
       await ctx.reply(
-        `✨ Додано <b>${addedCount}</b> нових емодзі до вашого списку ротації!\n\n` +
-        `<i>ID: ${addedIds.map(id => `<code>${id}</code>`).join(', ')}</i>\n\n` +
-        `Натисніть /status щоб переглянути стан або відкрийте Mini App для налаштувань.`,
+        textsFor(ctx.from.language_code).bot.emojisAdded(
+          addedCount,
+          addedIds.map((id) => `<code>${id}</code>`).join(', ')
+        ),
         { parse_mode: 'HTML' }
       );
     }

@@ -6,6 +6,8 @@ COPY webapp/package*.json ./
 RUN npm ci
 
 COPY webapp/ ./
+# The texts are shared with the bot
+COPY src/locales/ /app/src/locales/
 RUN npm run build
 
 # Stage 2: Build Server (TypeScript backend)

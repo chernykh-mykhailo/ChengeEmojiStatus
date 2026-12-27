@@ -1,6 +1,7 @@
 import type { Context } from 'grammy';
 import { InlineKeyboard } from 'grammy';
 import { env } from '../../config/env.js';
+import { textsFor } from '../../locales/index.js';
 
 export const PACK_LINK = /(?:t\.me\/addemoji\/|tg:\/\/addemoji\?set=)([A-Za-z0-9_]+)/i;
 
@@ -12,7 +13,8 @@ export async function handlePackLink(ctx: Context): Promise<void> {
   const url = new URL(env.WEBAPP_URL);
   url.searchParams.set('pack', name);
 
-  await ctx.reply('📦 Емодзі-пак отримано. Відкрийте його та оберіть, що додати в ротацію.', {
-    reply_markup: new InlineKeyboard().webApp('✨ Обрати емодзі', url.toString()),
+  const t = textsFor(ctx.from?.language_code).bot;
+  await ctx.reply(t.packReceived, {
+    reply_markup: new InlineKeyboard().webApp(t.pickEmojis, url.toString()),
   });
 }

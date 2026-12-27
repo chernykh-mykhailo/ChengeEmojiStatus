@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { X, Check, Loader2 } from 'lucide-react';
 import type { EmojiItem, PackDetails, PackEmoji, PackSummary } from '../types';
 import { api } from '../api';
+import { t } from '../texts';
 import { TelegramLink } from './TelegramLink';
 import { parsePackName } from '../packLink';
 
@@ -15,7 +16,7 @@ interface PackPickerProps {
 /** Makes emoji packs; its "pack is ready" message links back here */
 const PACK_MAKER = 'EmojiStickerCopyBot';
 
-const errorText = (err: unknown) => (err instanceof Error ? err.message : 'Щось пішло не так');
+const errorText = (err: unknown) => (err instanceof Error ? err.message : t.somethingWrong);
 
 export const PackPicker: React.FC<PackPickerProps> = ({ initialPack, emojis, onAdded, onClose }) => {
   const [link, setLink] = useState('');
@@ -61,7 +62,7 @@ export const PackPicker: React.FC<PackPickerProps> = ({ initialPack, emojis, onA
     e.preventDefault();
     const name = parsePackName(link);
     if (!name) {
-      setError('Вставте посилання виду t.me/addemoji/назва');
+      setError(t.badLink);
       return;
     }
     openPack(name);
@@ -146,8 +147,8 @@ export const PackPicker: React.FC<PackPickerProps> = ({ initialPack, emojis, onA
       <div className="w-full max-w-md mx-auto flex flex-col flex-1 min-h-0">
         <div className="p-4 pb-3 space-y-3 border-b border-zinc-100 dark:border-zinc-800">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">Емодзі-паки</h2>
-            <button type="button" onClick={onClose} aria-label="Закрити" className="p-1 text-zinc-500 cursor-pointer">
+            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">{t.packs}</h2>
+            <button type="button" onClick={onClose} aria-label={t.close} className="p-1 text-zinc-500 cursor-pointer">
               <X className="w-5 h-5" />
             </button>
           </div>
@@ -165,7 +166,7 @@ export const PackPicker: React.FC<PackPickerProps> = ({ initialPack, emojis, onA
               disabled={loading || !link.trim()}
               className="bg-blue-600 text-white text-xs font-semibold px-3 rounded-xl disabled:opacity-50 cursor-pointer"
             >
-              Відкрити
+              {t.open}
             </button>
           </form>
 
@@ -201,7 +202,7 @@ export const PackPicker: React.FC<PackPickerProps> = ({ initialPack, emojis, onA
                 </p>
                 {available.length > 0 && (
                   <button type="button" onClick={toggleAll} className="text-xs text-blue-600 dark:text-blue-400 flex-shrink-0 ml-2 cursor-pointer">
-                    {allSelected ? 'Зняти всі' : 'Обрати всі'}
+                    {allSelected ? t.selectNone : t.selectAll}
                   </button>
                 )}
               </div>
@@ -211,11 +212,11 @@ export const PackPicker: React.FC<PackPickerProps> = ({ initialPack, emojis, onA
             <div className="text-xs text-zinc-500 text-center mt-8 px-6 space-y-3">
               <p>
                 {packs.length > 0
-                  ? 'Оберіть пак вище або вставте посилання на новий.'
-                  : 'Вставте посилання на емодзі-пак, і тут з’являться всі його емодзі.'}
+                  ? t.choosePack
+                  : t.pasteLink}
               </p>
               <p>
-                Хочете свій пак? Зробіть його в{' '}
+                {t.ownPack}{' '}
                 <TelegramLink username={PACK_MAKER} />
               </p>
             </div>
@@ -230,7 +231,7 @@ export const PackPicker: React.FC<PackPickerProps> = ({ initialPack, emojis, onA
               disabled={saving || selected.size === 0}
               className="w-full bg-blue-600 text-white text-sm font-semibold py-3 rounded-xl disabled:opacity-40 cursor-pointer"
             >
-              {selected.size > 0 ? `Додати в ротацію (${selected.size})` : 'Торкніться емодзі, щоб обрати'}
+              {selected.size > 0 ? t.addSelected(selected.size) : t.tapToSelect}
             </button>
           </div>
         )}

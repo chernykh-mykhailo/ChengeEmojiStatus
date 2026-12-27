@@ -44,6 +44,7 @@
 ```
 ├── src/
 │   ├── config/              # Валідація env змінних (Zod)
+│   ├── locales/             # Усі тексти бота й додатку: uk.ts та en.ts
 │   ├── database/            # SQLite (node:sqlite, WAL, індекси)
 │   │   ├── db.ts            # Схема БД та міграції
 │   │   └── repositories/    # UserRepository, EmojiRepository, LogRepository

@@ -1,4 +1,5 @@
 import type { UserProfileResponse, EmojiItem, User, RotationMode, ScheduleFrequency, PackSummary, PackDetails, SimsState } from './types';
+import { t } from './texts';
 
 function getInitData(): string {
   if (typeof window !== 'undefined' && window.Telegram?.WebApp?.initData) {
@@ -19,6 +20,9 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
     ...options,
     headers,
   });
+
+  // No signature from Telegram, or an old one
+  if (response.status === 401 || response.status === 403) throw new Error(t.openInTelegram);
 
   const data = await response.json();
   if (!response.ok) {

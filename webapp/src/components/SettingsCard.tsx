@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Clock, Shuffle, ArrowRightLeft, Play, Loader2, Check, Repeat } from 'lucide-react';
 import type { User, ScheduleFrequency, SimsState } from '../types';
 import { api } from '../api';
+import { days, everyDay, t } from '../texts';
 import { TelegramLink } from './TelegramLink';
 
 interface SettingsCardProps {
@@ -10,20 +11,13 @@ interface SettingsCardProps {
 }
 
 const SIMS_HINTS: Partial<Record<SimsState, string>> = {
-  ready: 'Який саме ромбик, вибираєш там: за настроєм, твій колір або мікс',
-  off: 'Ромбик там вимкнений, тож поки міняються лише твої емодзі. Увімкни його: ⚙️ → 💎 Ромбик у статусі',
-  unreachable: 'Бот зараз не відповідає, тож поки міняються лише твої емодзі',
+  ready: t.simsReady,
+  off: t.simsOff,
+  unreachable: t.simsUnreachable,
 };
 
-const DAYS = [
-  { id: 1, label: 'Пн' },
-  { id: 2, label: 'Вт' },
-  { id: 3, label: 'Ср' },
-  { id: 4, label: 'Чт' },
-  { id: 5, label: 'Пт' },
-  { id: 6, label: 'Сб' },
-  { id: 7, label: 'Нд' },
-];
+// 1 = Monday ... 7 = Sunday
+const DAYS = days.map((label, i) => ({ id: i + 1, label, every: everyDay[i] }));
 
 export const SettingsCard: React.FC<SettingsCardProps> = ({ user, onSettingsUpdated }) => {
   const [testing, setTesting] = useState(false);
@@ -88,12 +82,12 @@ export const SettingsCard: React.FC<SettingsCardProps> = ({ user, onSettingsUpda
     setTestResult(null);
     try {
       const res = await api.triggerRotation();
-      setTestResult(`Оновлено! (ID: ${res.customEmojiId.slice(0, 8)}...)`);
+      setTestResult(t.tested(res.customEmojiId.slice(0, 8)));
       window.Telegram?.WebApp.HapticFeedback?.notificationOccurred('success');
       setTimeout(() => setTestResult(null), 4000);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Помилка';
-      setTestResult(`Помилка: ${msg}`);
+      const msg = err instanceof Error ? err.message : t.error;
+      setTestResult(t.testFailed(msg));
       // The permission may be gone: then the card asking for it comes back
       api.getProfile().then((res) => onSettingsUpdated(res.user)).catch(() => {});
       window.Telegram?.WebApp.HapticFeedback?.notificationOccurred('error');
@@ -108,10 +102,10 @@ export const SettingsCard: React.FC<SettingsCardProps> = ({ user, onSettingsUpda
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-            Автоматична ротація
+            {t.rotation}
           </h2>
           <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            Змінювати статус автоматично за розкладом
+            {t.rotationHint}
           </p>
         </div>
         <button
@@ -139,7 +133,7 @@ export const SettingsCard: React.FC<SettingsCardProps> = ({ user, onSettingsUpda
           }`}
         >
           <ArrowRightLeft className="w-4 h-4 flex-shrink-0" />
-          <span>По черзі</span>
+          <span>{t.sequential}</span>
         </button>
 
         <button
@@ -151,7 +145,7 @@ export const SettingsCard: React.FC<SettingsCardProps> = ({ user, onSettingsUpda
           }`}
         >
           <Shuffle className="w-4 h-4 flex-shrink-0" />
-          <span>Випадково</span>
+          <span>{t.random}</span>
         </button>
       </div>
 
@@ -160,11 +154,11 @@ export const SettingsCard: React.FC<SettingsCardProps> = ({ user, onSettingsUpda
         <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between gap-3">
           <div>
             <h3 id="sims-label" className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-              💎 По черзі з ромбиком Sims
+              {t.sims}
             </h3>
             {simsBot && <TelegramLink username={simsBot} />}
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              {(user.simsLinked && SIMS_HINTS[sims]) || 'Твій емодзі, потім ромбик, потім знову твій'}
+              {(user.simsLinked && SIMS_HINTS[sims]) || t.simsHint}
             </p>
           </div>
           <button
@@ -189,14 +183,14 @@ export const SettingsCard: React.FC<SettingsCardProps> = ({ user, onSettingsUpda
       <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800/80 space-y-2">
         <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 flex items-center space-x-1.5">
           <Repeat className="w-3.5 h-3.5 text-blue-500" />
-          <span>Періодичність зміни:</span>
+          <span>{t.frequency}</span>
         </label>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 bg-zinc-100 dark:bg-zinc-800/60 rounded-xl">
           {[
-            { id: 'daily', label: 'Щодня' },
-            { id: 'interval', label: 'Інтервал' },
-            { id: 'custom_days', label: 'Дні тижня' },
-            { id: 'weekly', label: 'Щотижня' },
+            { id: 'daily', label: t.daily },
+            { id: 'interval', label: t.interval },
+            { id: 'custom_days', label: t.customDays },
+            { id: 'weekly', label: t.weekly },
           ].map((tab) => {
             const isSelected = user.frequency === tab.id;
             return (
@@ -220,7 +214,7 @@ export const SettingsCard: React.FC<SettingsCardProps> = ({ user, onSettingsUpda
       {user.frequency === 'interval' && (
         <div className="bg-zinc-50 dark:bg-zinc-800/40 p-3 rounded-xl border border-zinc-200/70 dark:border-zinc-800 space-y-2">
           <span className="text-xs text-zinc-600 dark:text-zinc-400 block font-medium">
-            Змінювати кожні:
+            {t.changeEvery}
           </span>
           <div className="grid grid-cols-4 gap-1.5">
             {[2, 4, 6, 12].map((hours) => (
@@ -233,7 +227,7 @@ export const SettingsCard: React.FC<SettingsCardProps> = ({ user, onSettingsUpda
                     : 'border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300'
                 }`}
               >
-                {hours} год
+                {t.hours(hours)}
               </button>
             ))}
           </div>
@@ -243,7 +237,7 @@ export const SettingsCard: React.FC<SettingsCardProps> = ({ user, onSettingsUpda
       {user.frequency === 'custom_days' && (
         <div className="bg-zinc-50 dark:bg-zinc-800/40 p-3 rounded-xl border border-zinc-200/70 dark:border-zinc-800 space-y-2">
           <span className="text-xs text-zinc-600 dark:text-zinc-400 block font-medium">
-            Оберіть дні тижня:
+            {t.pickDays}
           </span>
           <div className="grid grid-cols-7 gap-1">
             {DAYS.map((day) => {
@@ -269,7 +263,7 @@ export const SettingsCard: React.FC<SettingsCardProps> = ({ user, onSettingsUpda
       {user.frequency === 'weekly' && (
         <div className="bg-zinc-50 dark:bg-zinc-800/40 p-3 rounded-xl border border-zinc-200/70 dark:border-zinc-800 space-y-2">
           <span className="text-xs text-zinc-600 dark:text-zinc-400 block font-medium">
-            День тижня:
+            {t.weekday}
           </span>
           <select
             value={user.targetDays[0] || 1}
@@ -278,7 +272,7 @@ export const SettingsCard: React.FC<SettingsCardProps> = ({ user, onSettingsUpda
           >
             {DAYS.map((day) => (
               <option key={day.id} value={day.id}>
-                Що{day.id === 2 ? 'вівторка' : day.id === 3 ? 'середи' : day.id === 4 ? 'четверга' : day.id === 5 ? 'п\'ятниці' : day.id === 6 ? 'суботи' : day.id === 7 ? 'неділі' : 'понеділка'}
+                {day.every}
               </option>
             ))}
           </select>
@@ -291,7 +285,7 @@ export const SettingsCard: React.FC<SettingsCardProps> = ({ user, onSettingsUpda
           <div className="flex items-center space-x-2">
             <Clock className="w-4 h-4 text-zinc-400" />
             <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
-              Час зміни статусу:
+              {t.changeTime}
             </span>
           </div>
           <select
@@ -325,7 +319,7 @@ export const SettingsCard: React.FC<SettingsCardProps> = ({ user, onSettingsUpda
           ) : (
             <>
               <Play className="w-4 h-4 text-blue-500 fill-blue-500" />
-              <span>Протестувати зміну зараз</span>
+              <span>{t.testNow}</span>
             </>
           )}
         </button>

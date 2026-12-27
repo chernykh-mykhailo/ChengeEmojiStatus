@@ -6,6 +6,7 @@ export default defineConfig({
   base: './',
   server: {
     port: 5173,
+    fs: { allow: ['..'] }, // the texts live in ../src/locales
     proxy: {
       '/api': {
         target: 'http://localhost:3000',
