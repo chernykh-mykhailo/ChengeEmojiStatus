@@ -2,6 +2,7 @@ import { UserRepository } from '../database/repositories/user.repository.js';
 import { EmojiRepository } from '../database/repositories/emoji.repository.js';
 import { LogRepository } from '../database/repositories/log.repository.js';
 import type { User, EmojiItem, UpdateSettingsInput, RotationLog } from '../types/index.js';
+import { textsFor, type Language, type Texts } from '../locales/index.js';
 
 export class AlreadyAddedError extends Error {}
 
@@ -18,6 +19,15 @@ export class UserService {
 
   public getUser(telegramId: number): User | null {
     return this.userRepo.getById(telegramId);
+  }
+
+  /** In the language picked with /language, else in the language of the user's Telegram */
+  public textsOf(from: { id: number; language_code?: string }): Texts {
+    return textsFor(this.userRepo.getById(from.id)?.language ?? from.language_code);
+  }
+
+  public setLanguage(telegramId: number, language: Language): void {
+    this.userRepo.setLanguage(telegramId, language);
   }
 
   public updateAccess(telegramId: number, granted: boolean): void {

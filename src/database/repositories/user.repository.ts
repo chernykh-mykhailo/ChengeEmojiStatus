@@ -1,10 +1,12 @@
 import { getDatabase } from '../db.js';
 import type { User, UpdateSettingsInput, ScheduleFrequency } from '../../types/index.js';
+import type { Language } from '../../locales/index.js';
 
 interface UserRow {
   telegram_id: number;
   username: string | null;
   first_name: string;
+  language: string | null;
   is_rotation_enabled: number;
   rotation_mode: string;
   frequency?: string;
@@ -36,6 +38,7 @@ function mapRowToUser(row: UserRow): User {
     telegramId: Number(row.telegram_id),
     username: row.username,
     firstName: row.first_name,
+    language: row.language as User['language'],
     isRotationEnabled: Boolean(row.is_rotation_enabled),
     rotationMode: row.rotation_mode as User['rotationMode'],
     frequency: (row.frequency ?? 'daily') as ScheduleFrequency,
@@ -82,6 +85,10 @@ export class UserRepository {
     const now = new Date().toISOString();
     stmt.run(data.telegramId, data.username ?? null, data.firstName, now, now);
     return this.getById(data.telegramId)!;
+  }
+
+  public setLanguage(telegramId: number, language: Language): void {
+    this.db.prepare('UPDATE users SET language = ? WHERE telegram_id = ?').run(language, telegramId);
   }
 
   public setAccessGranted(telegramId: number, granted: boolean): void {

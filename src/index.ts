@@ -11,6 +11,7 @@ import { PackService } from './services/pack.service.js';
 import { SimsService } from './services/sims.service.js';
 import { SchedulerService } from './services/scheduler.service.js';
 import { createBot } from './bot/index.js';
+import { publishCommands } from './bot/commands/language.command.js';
 import { createApiServer } from './api/index.js';
 
 async function bootstrap() {
@@ -54,6 +55,7 @@ async function bootstrap() {
   );
 
   // 6. Start Telegram Bot Long Polling
+  publishCommands(configuredBot).catch((err) => console.error('[Bot] Could not publish the command list:', err));
   configuredBot.start({
     onStart: (botInfo) => {
       console.log(`🤖 Telegram Bot @${botInfo.username} started successfully!`);

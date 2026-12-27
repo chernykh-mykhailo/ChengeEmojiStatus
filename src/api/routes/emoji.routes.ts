@@ -4,7 +4,6 @@ import fs from 'node:fs';
 import { AlreadyAddedError, type UserService } from '../../services/user.service.js';
 import { rotationError, type EmojiService } from '../../services/emoji.service.js';
 import type { EmojiImageService } from '../../services/emoji-image.service.js';
-import { textsFor } from '../../locales/index.js';
 import type { AppEnv, WebAppUser } from '../../types/index.js';
 
 const addEmojiSchema = z.object({
@@ -65,7 +64,7 @@ export function createEmojiRoutes(
       return c.json({ success: true, item }, 201);
     } catch (err: unknown) {
       if (err instanceof AlreadyAddedError) {
-        return c.json({ error: textsFor(user.language_code).errors.alreadyAdded }, 400);
+        return c.json({ error: userService.textsOf(user).errors.alreadyAdded }, 400);
       }
       const msg = err instanceof Error ? err.message : String(err);
       return c.json({ error: msg }, 400);
@@ -112,7 +111,7 @@ export function createEmojiRoutes(
     const result = await emojiService.rotateUserEmoji(user.id);
 
     if (!result.success) {
-      return c.json({ success: false, error: rotationError(result.error, textsFor(user.language_code)) }, 400);
+      return c.json({ success: false, error: rotationError(result.error, userService.textsOf(user)) }, 400);
     }
 
     return c.json({ success: true, customEmojiId: result.customEmojiId });

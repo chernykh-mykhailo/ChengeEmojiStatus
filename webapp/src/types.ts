@@ -5,6 +5,7 @@ export interface User {
   telegramId: number;
   username: string | null;
   firstName: string;
+  language: 'uk' | 'en' | null; // Picked with /language, null = as in Telegram
   isRotationEnabled: boolean;
   rotationMode: RotationMode;
   frequency: ScheduleFrequency;

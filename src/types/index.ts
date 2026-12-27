@@ -1,3 +1,5 @@
+import type { Language } from '../locales/index.js';
+
 export type RotationMode = 'sequential' | 'random';
 export type ScheduleFrequency = 'daily' | 'interval' | 'custom_days' | 'weekly';
 
@@ -5,6 +7,7 @@ export interface User {
   telegramId: number;
   username: string | null;
   firstName: string;
+  language: Language | null; // Picked by hand, null = as in Telegram
   isRotationEnabled: boolean;
   rotationMode: RotationMode;
   frequency: ScheduleFrequency;

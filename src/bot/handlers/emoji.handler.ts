@@ -1,6 +1,5 @@
 import type { Context, MiddlewareFn } from 'grammy';
 import type { UserService } from '../../services/user.service.js';
-import { textsFor } from '../../locales/index.js';
 
 export function createEmojiCaptureHandler(userService: UserService): MiddlewareFn<Context> {
   return async (ctx, next) => {
@@ -41,7 +40,7 @@ export function createEmojiCaptureHandler(userService: UserService): MiddlewareF
 
     if (addedCount > 0) {
       await ctx.reply(
-        textsFor(ctx.from.language_code).bot.emojisAdded(
+        userService.textsOf(ctx.from).bot.emojisAdded(
           addedCount,
           addedIds.map((id) => `<code>${id}</code>`).join(', ')
         ),

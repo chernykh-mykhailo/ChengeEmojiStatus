@@ -7,6 +7,15 @@ export const en: Texts = {
   everyDay: ['Every Monday', 'Every Tuesday', 'Every Wednesday', 'Every Thursday', 'Every Friday', 'Every Saturday', 'Every Sunday'],
 
   bot: {
+    commands: {
+      start: 'Open the settings',
+      status: 'How the rotation is going',
+      rotate: 'Change the emoji now',
+      language: 'Language / Мова',
+    },
+    pickLanguage: '🌐 Pick the language of the bot and the app:',
+    languageSet: '✅ English it is. If the app is open, close it and open it again.',
+
     start: (name) => [
       `👋 Hi, <b>${name}</b>!`,
       '',

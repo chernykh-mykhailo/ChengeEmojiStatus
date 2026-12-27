@@ -1,7 +1,6 @@
 import { Hono } from 'hono';
 import type { UserService } from '../../services/user.service.js';
 import { PackError, type PackService } from '../../services/pack.service.js';
-import { textsFor } from '../../locales/index.js';
 import type { AppEnv, WebAppUser } from '../../types/index.js';
 
 export function createPackRoutes(userService: UserService, packService: PackService) {
@@ -16,7 +15,7 @@ export function createPackRoutes(userService: UserService, packService: PackServ
 
   router.get('/:name', async (c) => {
     const user = c.get('telegramUser') as WebAppUser;
-    const t = textsFor(user.language_code).errors;
+    const t = userService.textsOf(user).errors;
     const name = c.req.param('name');
     if (!/^[A-Za-z0-9_]{1,64}$/.test(name)) {
       return c.json({ error: t.packName }, 400);

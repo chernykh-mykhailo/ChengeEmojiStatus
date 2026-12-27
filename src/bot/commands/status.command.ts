@@ -2,7 +2,7 @@ import type { CommandContext, Context } from 'grammy';
 import { InlineKeyboard } from 'grammy';
 import type { UserService } from '../../services/user.service.js';
 import { env } from '../../config/env.js';
-import { textsFor, type Texts } from '../../locales/index.js';
+import type { Texts } from '../../locales/index.js';
 
 function formatLastRotated(dateStr: string | null, texts: Texts): string {
   if (!dateStr) return texts.bot.neverRotated;
@@ -28,7 +28,7 @@ export function registerStatusCommand(userService: UserService) {
   return async (ctx: CommandContext<Context>) => {
     if (!ctx.from) return;
 
-    const texts = textsFor(ctx.from.language_code);
+    const texts = userService.textsOf(ctx.from);
     const t = texts.bot;
     const user = userService.getUser(ctx.from.id);
     if (!user) {

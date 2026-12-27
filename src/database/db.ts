@@ -89,5 +89,10 @@ export function getDatabase(): DatabaseSync {
     } catch {}
   }
 
+  // Picked with /language, empty = the language of the user's Telegram
+  try {
+    dbInstance.exec('ALTER TABLE users ADD COLUMN language TEXT;');
+  } catch {}
+
   return dbInstance;
 }

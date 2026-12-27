@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Loader2, AlertCircle } from 'lucide-react';
 import { api } from './api';
-import { t } from './texts';
+import { setLanguage, t } from './texts';
 import type { UserProfileResponse, User, EmojiItem } from './types';
 import { Header } from './components/Header';
 import { PermissionCard } from './components/PermissionCard';
@@ -29,6 +29,7 @@ export const App: React.FC = () => {
       setLoading(true);
       setError(null);
       const res = await api.getProfile();
+      if (res.user.language) setLanguage(res.user.language);
       setData(res);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : t.loadFailedText;

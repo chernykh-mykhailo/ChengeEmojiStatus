@@ -10,16 +10,16 @@ interface SettingsCardProps {
   onSettingsUpdated: (updatedUser: User) => void;
 }
 
-const SIMS_HINTS: Partial<Record<SimsState, string>> = {
-  ready: t.simsReady,
-  off: t.simsOff,
-  unreachable: t.simsUnreachable,
-};
-
-// 1 = Monday ... 7 = Sunday
-const DAYS = days.map((label, i) => ({ id: i + 1, label, every: everyDay[i] }));
-
 export const SettingsCard: React.FC<SettingsCardProps> = ({ user, onSettingsUpdated }) => {
+  const simsHints: Partial<Record<SimsState, string>> = {
+    ready: t.simsReady,
+    off: t.simsOff,
+    unreachable: t.simsUnreachable,
+  };
+
+  // 1 = Monday ... 7 = Sunday
+  const DAYS = days.map((label, i) => ({ id: i + 1, label, every: everyDay[i] }));
+
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<string | null>(null);
 
@@ -158,7 +158,7 @@ export const SettingsCard: React.FC<SettingsCardProps> = ({ user, onSettingsUpda
             </h3>
             {simsBot && <TelegramLink username={simsBot} />}
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              {(user.simsLinked && SIMS_HINTS[sims]) || t.simsHint}
+              {(user.simsLinked && simsHints[sims]) || t.simsHint}
             </p>
           </div>
           <button
